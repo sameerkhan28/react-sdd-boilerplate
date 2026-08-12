@@ -1,0 +1,90 @@
+---
+description: Architectural and spec-driven-development rules for this repository. Always applies.
+alwaysApply: true
+---
+
+# Architecture rules
+
+The authoritative documents are in `docs/`. This file is a pointer, not a copy — when the two
+disagree, `docs/` wins. Full agent instructions: [CLAUDE.md](mdc:CLAUDE.md) and
+[docs/06-sdd/ai-development-rules.md](mdc:docs/06-sdd/ai-development-rules.md).
+
+## The two rules that override everything else
+
+1. **Never invent product requirements.** There is no PRD/BRD — see
+   [docs/01-product/product-status.md](mdc:docs/01-product/product-status.md). No features,
+   entities, screens, routes, roles, permissions, endpoints, payloads or copy may be invented.
+   If a task needs product knowledge you do not have, **stop and ask**.
+2. **The architecture documents are authoritative.** When your instinct or a familiar pattern
+   disagrees with [docs/02-architecture/](mdc:docs/02-architecture/frontend-architecture.md), the
+   documents win. Propose a change; do not quietly deviate.
+
+## Approved Technology Policy
+
+This repository uses an explicit technology allowlist (CLAUDE.md § Approved Technology Policy).
+Use the approved technology for a concern it already covers — research how to use it, never
+research-and-replace it. If it genuinely cannot satisfy a requirement, stop and report the
+limitation instead of substituting something else.
+
+| Concern | Approved | Not this |
+| --- | --- | --- |
+| Server state | TanStack Query | Redux, SWR |
+| Client state | Zustand | Redux, MobX, Jotai, Recoil |
+| Forms | React Hook Form | Formik, Final Form |
+| Validation | Zod | Yup, Joi, Valibot |
+| API contract | OpenAPI (`openapi-typescript`, types only) | hand-maintained types |
+| HTTP | Axios (ADR-0017) | fetch, ky, superagent |
+| i18n | i18next + react-i18next | react-intl, Lingui |
+| Routing | React Router | anything else |
+| E2E | Playwright | Cypress |
+
+`npm run verify:dependencies` fails the build on a prohibited direct dependency; ESLint keeps each
+one inside its owning layer (e.g. `axios` only in `core/api/adapters`). A canonical, runnable example
+of each row exists in [docs/05-examples](mdc:docs/05-examples/README.md) — read the relevant one
+before writing the pattern from scratch.
+
+## Layers
+
+```
+main.tsx → app/ (composition root: builds config + adapters, provides them)
+              ↓  AppServices { config, http, logger, storage } + QueryClient + i18n
+        features/<capability>/
+           presentation/    React, TanStack Query hooks, RHF, zustand/react, i18next — UI only
+           application/     use cases — framework-free, receives ports (zustand/vanilla lives here)
+           domain/          business rules — pure, imports nothing
+           infrastructure/  adapters — the only layer that knows about the network
+```
+
+- `src/app` is the **only** place that constructs concrete adapters (Axios, storage, etc.).
+- A feature's `index.ts` is its only public surface.
+- Production code in `domain/`, `application/` and `infrastructure/` may not import **any**
+  third-party package (`zustand/vanilla` in `application/` is the one narrow exception — it has
+  no React dependency). Test files may import their test framework.
+
+## Hard prohibitions
+
+- `fetch`/`axios` outside `src/core/api/adapters`; `localStorage`/`sessionStorage` outside
+  `src/core/storage/adapters`; `console` outside `src/core/logging/adapters`; `import.meta.env`
+  outside `src/core/configuration`; `zod` outside `src/core/validation/adapters`, `src/app/config`,
+  and feature `presentation/` (the RHF Zod-resolver exception, ADR-0013).
+- `zustand`/`zustand/react`, `react-hook-form`, `i18next`/`react-i18next`,
+  `@tanstack/react-query` anywhere in `src/core/**` — all presentation/application concerns, none
+  of them infrastructure.
+- Deep-importing another feature, or any module's non-`index.ts` file.
+- Deriving domain types with `z.infer`, or from a generated OpenAPI type. Declare them.
+- Implementing authentication behaviour (token storage/refresh, login redirects) — no
+  specification exists yet (ADR-0009). The Axios interceptor extension point exists; filling it
+  in without a spec is inventing product behaviour.
+- `eslint-disable` for a `boundaries/*` rule.
+- Weakening `tsconfig` strictness, or using `any` / `as unknown as` to silence a type error.
+- Adding a dependency without justifying it per
+  [dependency rules §6](mdc:docs/02-architecture/dependency-rules.md) — and never one that
+  competes with an already-approved technology above.
+
+## Before reporting a change complete
+
+Run `npm run validate` (OpenAPI generation → format → lint → architecture verification → types →
+dead code → tests → build) and **report the actual result, including failures**. If you change a
+boundary rule, add both a positive and a negative fixture to `scripts/verify-boundaries.js` and
+update [docs/02-architecture/dependency-rules.md](mdc:docs/02-architecture/dependency-rules.md) in
+the same change.

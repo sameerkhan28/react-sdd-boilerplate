@@ -1,0 +1,49 @@
+# =============================================================================
+# FIXTURE ONLY — THIS IS NOT THE REAL BACKEND CONTRACT.
+# =============================================================================
+#
+# The Python backend's OpenAPI document does not exist yet
+# (docs/01-product/product-status.md). This file exists solely to prove the
+# generation pipeline (ADR-0014) works: that `npm run generate:api` produces
+# TypeScript types, and that a feature's infrastructure adapter can map those
+# generated types to an application-facing contract without leaking them
+# further. See src/test/openapi-pattern.test.ts.
+#
+# Every name in this document ("probe") is deliberately synthetic and
+# unrelated to any real product concept. Do NOT extend this file with real
+# endpoints, entities, or fields — replace it entirely once the real contract
+# exists, and delete the fixture-pattern test alongside it.
+# =============================================================================
+openapi: 3.0.3
+info:
+  title: Fixture contract (not the real backend)
+  version: '0.0.0-fixture'
+paths:
+  /probe/{id}:
+    get:
+      operationId: getProbe
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A synthetic fixture record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Probe'
+        '404':
+          description: No fixture record with that id.
+components:
+  schemas:
+    Probe:
+      type: object
+      required: [id, note]
+      properties:
+        id:
+          type: string
+        note:
+          type: string
