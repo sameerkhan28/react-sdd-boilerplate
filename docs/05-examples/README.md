@@ -63,7 +63,7 @@ Every page answers the same six questions, in the same order, so you can skim:
 4. **What NOT to do** — the mistake this boundary exists to prevent.
 5. **Why this boundary exists** — the architectural reasoning, with an ADR link where one exists.
 6. **What happens if we replace the underlying technology?** — the replacement cost, from
-   [dependency rules' replaceability test](../02-architecture/dependency-rules.md#the-replaceability-test).
+   [the replaceability test](../../README.md#the-replaceability-test).
 
 ## Before you copy an example
 

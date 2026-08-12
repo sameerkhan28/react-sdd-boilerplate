@@ -60,15 +60,16 @@ without stopping to report the conflict first:
 
 ## Read before changing code
 
-| Change                        | Read                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------- |
-| Anything                      | [product status](docs/01-product/product-status.md)                    |
-| Structure, layers, boundaries | [frontend architecture](docs/02-architecture/frontend-architecture.md) |
-| Imports, dependencies         | [dependency rules](docs/02-architecture/dependency-rules.md)           |
-| Code style, naming            | [coding standards](docs/04-engineering/coding-standards.md)            |
-| Tests                         | [testing strategy](docs/04-engineering/testing-strategy.md)            |
-| "Why is it like this?"        | [ADRs](docs/07-decisions/adr/README.md)                                |
-| "How do I use X here?"        | [reference examples](docs/05-examples/README.md)                       |
+| Change                                            | Read                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| Anything                                          | [product status](docs/01-product/product-status.md)                    |
+| Structure, layers, boundaries                     | [frontend architecture](docs/02-architecture/frontend-architecture.md) |
+| Imports, dependencies                             | [dependency rules](docs/02-architecture/dependency-rules.md)           |
+| Code style, naming                                | [coding standards](docs/04-engineering/coding-standards.md)            |
+| Tests                                             | [testing strategy](docs/04-engineering/testing-strategy.md)            |
+| "Why is it like this?"                            | [ADRs](docs/07-decisions/adr/README.md)                                |
+| "How do I use X here?"                            | [reference examples](docs/05-examples/README.md)                       |
+| Reviewing a PR, or picking which AI review to run | [.ai/README.md](.ai/README.md)                                         |
 
 ## Hard prohibitions
 
@@ -119,6 +120,13 @@ A canonical, runnable example exists for every row above — see
 [docs/05-examples](docs/05-examples/README.md) and [src/test/README.md](src/test/README.md) before
 writing a pattern from scratch.
 
+## AI agent system
+
+Specialized review agents (Specification, Architecture, Implementation, Test, Dependency, Security,
+PR) live in [`.ai/`](.ai/README.md), which also defines their output format, authority boundaries,
+and when each is mandatory versus optional. They supplement human review; they never replace it —
+see [ai-development-rules.md §1](docs/06-sdd/ai-development-rules.md#1-agent-authority-model).
+
 ## Before reporting a change complete
 
 ```bash
@@ -129,3 +137,10 @@ Runs OpenAPI generation → format → lint → architecture verification (bound
 → typecheck → dead code → tests → build. **Report the actual result, including failures.** Never
 claim a command passed without running it. If you skipped part of the task, say which part and why.
 State assumptions explicitly and label them as assumptions.
+
+This is the same command Husky's `pre-push` hook runs a fast subset of, and the same command CI runs
+in full — see
+[development workflow §10](docs/04-engineering/development-workflow.md#10-quality-gates-and-one-source-of-truth)
+for the single-source-of-truth diagram. Before a PR is opened, also run the
+[`.ai/` agents](.ai/README.md) appropriate to the change's size (see that README's mandatory-when
+table) and resolve or explain every Critical/Major finding.

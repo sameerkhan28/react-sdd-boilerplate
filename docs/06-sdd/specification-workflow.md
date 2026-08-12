@@ -28,14 +28,22 @@ Implementation plan    scope, touched boundaries, test plan
     ↓
 Implementation         code + tests + doc updates
     ↓
-Automated validation   npm run validate
+Automated validation   npm run validate (Husky's pre-push runs the fast subset already)
     ↓
-AI review              boundary + spec conformance pass
+AI review              .ai/ agents — boundary + spec conformance pass, see .ai/README.md
     ↓
-Human review           correctness, necessity, clarity
+Human review           correctness, necessity, clarity — mandatory, never replaced by AI review
+    ↓
+Pull request           opened against master, PR template filled in
+    ↓
+CI                     .github/workflows/ci.yml, the same commands, from a clean checkout
     ↓
 Merge
 ```
+
+This is the same lifecycle as
+[development workflow §5](../04-engineering/development-workflow.md#5-the-change-lifecycle) — one
+diagram, referenced from both places it's needed, not two.
 
 Each stage has an exit condition. You do not proceed past a stage whose exit condition is unmet.
 
@@ -47,8 +55,10 @@ Each stage has an exit condition. You do not proceed past a stage whose exit con
 | Implementation plan   | Scope, affected layers/boundaries, new dependencies, and test plan agreed                     |
 | Implementation        | Code conforms to the spec; tests exist; docs updated                                          |
 | Automated validation  | `npm run validate` green; `npm run deadcode` clean                                            |
-| AI review             | No boundary violations, no invented behaviour, no unjustified abstraction                     |
-| Human review          | PR checklist satisfied                                                                        |
+| AI review             | Relevant `.ai/` agents run; no Critical/Major finding unresolved                              |
+| Human review          | PR checklist satisfied; human approval given (never substituted by an AI verdict)             |
+| Pull request          | PR template filled in, opened against `master`                                                |
+| CI                    | Both `ci.yml` jobs green                                                                      |
 
 ### Technology selection is part of the implementation plan, not a free choice
 
@@ -70,7 +80,7 @@ Verification                        (npm run verify:dependencies + verify:bounda
 
 An implementation must not independently pick a competing library for a capability the allowlist
 already decided (Redux instead of Zustand; Formik instead of React Hook Form; `fetch`/`ky` instead
-of Axios) — see [AI development rules §2](./ai-development-rules.md#2-while-writing-code) and
+of Axios) — see [AI development rules §3](./ai-development-rules.md#3-during-implementation) and
 [dependency rules §6](../02-architecture/dependency-rules.md#6-third-party-dependency-policy).
 Introducing a **new** dependency for a concern the allowlist does not yet cover still follows the
 existing six-question justification process; the allowlist only removes the choice for concerns it

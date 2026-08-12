@@ -147,10 +147,16 @@ example, never a product entity.
 
 ```text
 .
+├── .ai/                         AI review agents (spec/architecture/impl/test/dependency/security/PR)
+├── .github/
+│   ├── workflows/ci.yml         PR/push CI — the same npm scripts, from a clean checkout
+│   └── pull_request_template.md
+├── .husky/                      pre-commit (lint-staged) + pre-push (typecheck/architecture/tests)
 ├── docs/                        Authoritative specifications (read these)
 │   ├── 01-product/              Product status — currently: TBD
 │   ├── 02-architecture/         Architecture and dependency rules
 │   ├── 04-engineering/          Standards, testing, workflow, onboarding
+│   ├── 05-examples/             Canonical usage pattern for every approved technology
 │   ├── 06-sdd/                  Spec-driven development + AI rules
 │   └── 07-decisions/adr/        Architecture Decision Records
 │
@@ -311,6 +317,10 @@ Adding a variable means three changes: `.env.example`, the schema in
 | `npm run deadcode`                          | Knip — unused files, exports, dependencies                 |
 | **`npm run validate`**                      | **Every gate, exactly as CI runs them**                    |
 
+Husky installs two git hooks automatically on `npm install` (`pre-commit`: lint-staged on staged
+files; `pre-push`: typecheck + architecture verification + tests) — see
+[development workflow §3](docs/04-engineering/development-workflow.md#3-local-git-hooks-husky).
+
 ## Testing
 
 Four layers, described in [testing strategy](docs/04-engineering/testing-strategy.md):
@@ -431,17 +441,25 @@ response is to stop and report the limitation, not to substitute something else 
 AI-generated code is reviewed to exactly the same standard as human-written code. "An AI wrote it"
 justifies nothing.
 
+Seven specialized review agents (specification, architecture, implementation, test, dependency,
+security, and an aggregating PR review) live in [`.ai/`](.ai/README.md), with their output format,
+authority boundaries, and mandatory-vs-optional guidance. None of them replace human PR approval.
+
 ## Contribution workflow
 
 1. Branch: `<type>/<short-description>` (`feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `test/`).
 2. Confirm a specification exists, or that the change is mechanical.
 3. Implement with tests. Domain and application logic need no DOM to test.
-4. `npm run validate` — the same gates CI runs.
-5. Open a PR against the
-   [checklist](docs/04-engineering/development-workflow.md#5-pull-request-checklist).
+4. `npm run validate` — the same gates CI runs. Husky's `pre-commit`/`pre-push` already ran a fast
+   subset of this automatically as you committed and pushed.
+5. Run the relevant [`.ai/` review agents](.ai/README.md) for a change of this size.
+6. Open a PR — the [template](.github/pull_request_template.md) fills in automatically — against the
+   [checklist](docs/04-engineering/development-workflow.md#6-pull-request-checklist).
+7. CI (`.github/workflows/ci.yml`) runs from a clean checkout; human review is mandatory regardless
+   of how clean CI or the AI review came back.
 
-CI runs on every push and pull request: install → format → lint → boundaries → types → dead code →
-tests → build → E2E. Every gate is blocking.
+CI runs on every push and pull request: install → OpenAPI → format → lint → boundaries → dependency
+policy → types → dead code → tests + coverage → build → E2E. Every gate is blocking.
 
 ## Troubleshooting
 
@@ -472,9 +490,11 @@ tests → build → E2E. Every gate is blocking.
 | [Onboarding](docs/04-engineering/onboarding.md)                        | Joining the project              |
 | [Specification workflow](docs/06-sdd/specification-workflow.md)        | Starting product work            |
 | [AI development rules](docs/06-sdd/ai-development-rules.md)            | Using Claude/Cursor here         |
+| [AI agent system](.ai/README.md)                                       | Reviewing a PR, picking an agent |
 | [ADRs](docs/07-decisions/adr/README.md)                                | Asking "why is it like this?"    |
 
 ---
 
-**Status:** Engineering foundation v0.1. No product functionality. Awaiting PRD/BRD and the backend
-API contract.
+**Status:** Engineering foundation v0.1, with reference implementations and engineering automation
+(Husky hooks, PR CI, `.ai/` review agents). No product functionality. Awaiting PRD/BRD and the
+backend API contract.

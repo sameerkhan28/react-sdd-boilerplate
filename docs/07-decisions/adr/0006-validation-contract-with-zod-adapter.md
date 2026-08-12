@@ -75,7 +75,7 @@ interface Validator<TValue, TInput = unknown> {
 - Contributors must resist `z.infer` for domain types — this is the rule most likely to be broken,
   so it is called out explicitly in the
   [dependency rules](../../02-architecture/dependency-rules.md#5-forms-and-validation) and in the
-  [AI development rules](../../06-sdd/ai-development-rules.md#4-hard-prohibitions).
+  [AI development rules](../../06-sdd/ai-development-rules.md#7-hard-prohibitions).
 
 ## Replacement cost
 

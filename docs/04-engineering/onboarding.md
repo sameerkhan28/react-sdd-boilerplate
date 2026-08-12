@@ -50,6 +50,10 @@ Useful flags:
 `setup.sh` never overwrites your `.env.local` and never installs anything outside the project
 directory except, with `--with-e2e`, Playwright's browser cache.
 
+`npm install`/`npm ci` (including the one `setup.sh` runs) also installs two Husky git hooks — see
+[development workflow §3](./development-workflow.md#3-local-git-hooks-husky). There is nothing extra
+to run; they're active from your very first commit.
+
 ## 3. Run it
 
 ```bash
@@ -75,6 +79,7 @@ product UI. See [product status](../01-product/product-status.md).
 8. [ADRs](../07-decisions/adr/README.md) — why the stack is what it is.
 9. [Reference examples](../05-examples/README.md) — how to use each approved technology, once you
    have an approved specification to use it for.
+10. [`.ai/README.md`](../../.ai/README.md) — the review agents, once you're preparing a PR.
 
 If you use Claude Code or Cursor, also read
 [AI development rules](../06-sdd/ai-development-rules.md). The repository's `CLAUDE.md` points
@@ -103,30 +108,33 @@ Three things to internalise:
 
 ## 6. Where things live
 
-| I want to…                   | Go to                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| Call the backend             | Feature `infrastructure/`, using `AppServices.http` — [example](../05-examples/http-api.md)       |
-| Read an environment variable | `src/app/config` (never `import.meta.env` elsewhere) — [example](../05-examples/configuration.md) |
-| Log something                | `AppServices.logger` (never `console`) — [example](../05-examples/logging.md)                     |
-| Persist something locally    | `AppServices.storage` (never `localStorage`) — [example](../05-examples/storage.md)               |
-| Validate untrusted input     | `core/validation` `Validator` (Zod adapter at the edge) — [example](../05-examples/validation.md) |
-| Express a business rule      | Feature `domain/` — plain TypeScript, no libraries                                                |
-| Fetch/mutate server data     | `presentation/` hook over `application/` — [example](../05-examples/tanstack-query.md)            |
-| Manage client/UI state       | Zustand vanilla store + React binding split — [example](../05-examples/zustand.md)                |
-| Build a form                 | React Hook Form + Zod resolver — [example](../05-examples/forms.md)                               |
-| Add a page/route             | Feature `presentation/routes`, registered in `app/router` — [example](../05-examples/routing.md)  |
-| Add a reusable component     | Feature-local first; `shared/components` only once reuse is proven                                |
-| Handle an error              | `AppError` from `core/errors`; branch on `kind` — [example](../05-examples/error-handling.md)     |
-| Add translated copy          | `useTranslation()`/`t()` in `presentation/` — [example](../05-examples/i18n.md)                   |
+| I want to…                     | Go to                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Call the backend               | Feature `infrastructure/`, using `AppServices.http` — [example](../05-examples/http-api.md)       |
+| Read an environment variable   | `src/app/config` (never `import.meta.env` elsewhere) — [example](../05-examples/configuration.md) |
+| Log something                  | `AppServices.logger` (never `console`) — [example](../05-examples/logging.md)                     |
+| Persist something locally      | `AppServices.storage` (never `localStorage`) — [example](../05-examples/storage.md)               |
+| Validate untrusted input       | `core/validation` `Validator` (Zod adapter at the edge) — [example](../05-examples/validation.md) |
+| Express a business rule        | Feature `domain/` — plain TypeScript, no libraries                                                |
+| Fetch/mutate server data       | `presentation/` hook over `application/` — [example](../05-examples/tanstack-query.md)            |
+| Manage client/UI state         | Zustand vanilla store + React binding split — [example](../05-examples/zustand.md)                |
+| Build a form                   | React Hook Form + Zod resolver — [example](../05-examples/forms.md)                               |
+| Add a page/route               | Feature `presentation/routes`, registered in `app/router` — [example](../05-examples/routing.md)  |
+| Add a reusable component       | Feature-local first; `shared/components` only once reuse is proven                                |
+| Handle an error                | `AppError` from `core/errors`; branch on `kind` — [example](../05-examples/error-handling.md)     |
+| Add translated copy            | `useTranslation()`/`t()` in `presentation/` — [example](../05-examples/i18n.md)                   |
+| Review a PR / pick an AI agent | [`.ai/README.md`](../../.ai/README.md)                                                            |
 
 ## 7. Your first change
 
 1. Confirm a specification exists (or that the change is mechanical).
 2. Branch: `git checkout -b feat/<something>`.
 3. Write the test first where practical — domain and application logic need no DOM.
-4. `npm run validate`.
-5. Open a PR against the checklist in
-   [development workflow §5](./development-workflow.md#5-pull-request-checklist).
+4. `npm run validate`. (Husky's `pre-commit`/`pre-push` already ran a fast subset of this for you.)
+5. Run the relevant [`.ai/` review agents](../../.ai/README.md) for a change of this size.
+6. Open a PR — the [template](../../.github/pull_request_template.md) fills in automatically —
+   against the checklist in
+   [development workflow §6](./development-workflow.md#6-pull-request-checklist).
 
 ## 8. Troubleshooting
 

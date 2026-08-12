@@ -32,7 +32,15 @@
     "prelint": "npm run --silent verify:openapi",
     "pretypecheck": "npm run --silent verify:openapi",
     "pretest": "npm run --silent verify:openapi",
-    "validate": "npm run verify:openapi && npm run format:check && npm run lint && npm run verify:architecture && npm run typecheck && npm run deadcode && npm run test && npm run build"
+    "validate": "npm run verify:openapi && npm run format:check && npm run lint && npm run verify:architecture && npm run typecheck && npm run deadcode && npm run test && npm run build",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css,html}": "prettier --write"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.7.1",
@@ -65,8 +73,10 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.4",
     "globals": "^17.9.0",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "knip": "^6.32.1",
+    "lint-staged": "^16.4.0",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.9.6",
     "typescript": "~6.0.3",

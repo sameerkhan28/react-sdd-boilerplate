@@ -81,6 +81,12 @@ main.tsx → app/ (composition root: builds config + adapters, provides them)
   [dependency rules §6](mdc:docs/02-architecture/dependency-rules.md) — and never one that
   competes with an already-approved technology above.
 
+## AI agent system
+
+Specialized review agents (Specification, Architecture, Implementation, Test, Dependency, Security,
+PR) live in [.ai/README.md](mdc:.ai/README.md) — output format, authority boundaries, and when each
+is mandatory. They supplement human review; they never replace it.
+
 ## Before reporting a change complete
 
 Run `npm run validate` (OpenAPI generation → format → lint → architecture verification → types →
@@ -88,3 +94,8 @@ dead code → tests → build) and **report the actual result, including failure
 boundary rule, add both a positive and a negative fixture to `scripts/verify-boundaries.js` and
 update [docs/02-architecture/dependency-rules.md](mdc:docs/02-architecture/dependency-rules.md) in
 the same change.
+
+Husky's `pre-push` hook already runs a fast subset of this (typecheck, architecture/dependency
+verification, tests) — see
+[development workflow §10](mdc:docs/04-engineering/development-workflow.md). Before opening a PR, run
+the relevant [.ai/ agents](mdc:.ai/README.md) too.

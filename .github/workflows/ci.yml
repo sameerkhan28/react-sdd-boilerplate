@@ -58,8 +58,19 @@ jobs:
       - name: Dead code and unused dependencies
         run: npm run deadcode
 
-      - name: Unit and component tests
-        run: npm test
+      # Runs the same tests as `npm test`; coverage is reported, not gated —
+      # see testing-strategy.md §2. Uploaded as an artifact so it's reviewable
+      # without adding a threshold that would fail the build on a number.
+      - name: Unit and component tests (with coverage)
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 7
 
       - name: Production build
         run: npm run build
